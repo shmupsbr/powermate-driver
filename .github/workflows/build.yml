@@ -17,27 +17,34 @@ jobs:
   build:
     needs: test
     strategy:
+      fail-fast: false
       matrix:
         include:
-          - {os: windows-latest, arch: ""}          # Windows x86_64
-          - {os: ubuntu-latest,  arch: ""}          # Linux x86_64
-          - {os: ubuntu-24.04-arm, arch: ""}        # Linux arm64
-          - {os: macos-13,       arch: x86_64}      # macOS Intel
-          - {os: macos-14,       arch: arm64}       # macOS Apple Silicon
+          - {os: windows-latest,   name: windows-x64}
+          - {os: macos-14,         name: macos-arm64}
+          - {os: macos-15-intel,   name: macos-intel}
+          - {os: ubuntu-22.04,     name: linux-x64}
+          - {os: ubuntu-22.04-arm, name: linux-arm64}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
+      - name: Version
+        shell: bash
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          [[ "$GITHUB_REF_TYPE" == tag ]] || V="0.0.0-dev"
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+      - if: runner.os == 'Windows'
+        run: choco install innosetup --no-progress -y
       - run: pip install pyinstaller .
-      - if: matrix.arch == ''
-        run: python scripts/build.py
-      - if: matrix.arch != ''
-        run: python scripts/build.py --arch ${{ matrix.arch }}
+      - run: python scripts/build.py
+      - run: python scripts/package.py --version ${{ env.VERSION }} --name ${{ matrix.name }}
       - uses: actions/upload-artifact@v4
         with:
-          name: build-${{ matrix.os }}-${{ matrix.arch }}
-          path: dist/*
+          name: ${{ matrix.name }}
+          path: release/*
 
   release:
     if: startsWith(github.ref, 'refs/tags/')
@@ -46,6 +53,20 @@ jobs:
     permissions: {contents: write}
     steps:
       - uses: actions/download-artifact@v4
-        with: {path: dist, merge-multiple: true}
+        with: {path: release, merge-multiple: true}
       - uses: softprops/action-gh-release@v2
-        with: {files: dist/*}
+        with:
+          files: release/*
+          body: |
+            | System / Sistema | File / Arquivo |
+            |---|---|
+            | Windows (installer / instalador) | `*-windows-x64-setup.exe` |
+            | Windows (portable) | `*-windows-x64-portable.zip` |
+            | macOS Apple Silicon (M1-M4) | `*-macos-arm64.zip` |
+            | macOS Intel | `*-macos-intel.zip` |
+            | Linux x64 | `*-linux-x64.tar.gz` |
+            | Linux ARM64 (Raspberry Pi) | `*-linux-arm64.tar.gz` |
+
+            **Windows:** run the setup / rode o instalador.
+            **macOS:** unzip, right-click `install.command` → Open / descompacte, botão direito em `install.command` → Abrir.
+            **Linux:** `tar xzf *.tar.gz && cd powermate-driver-* && ./install.sh`
