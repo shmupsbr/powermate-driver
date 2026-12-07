@@ -1,0 +1,10 @@
+[Unit]
+Description=Griffin PowerMate driver
+
+[Service]
+ExecStart=__PYTHON__ -m powermate_driver
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target
