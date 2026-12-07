@@ -17,7 +17,25 @@ O software oficial da Griffin não funciona mais nos sistemas atuais. Este proje
 
 Dá para trocar a ação de cada gesto (veja [Configuração](#configuração)).
 
-## Instalação
+## Pacotes prontos
+
+Baixe em [Releases](https://github.com/shmupsbr/powermate-driver/releases). Não precisa de Python:
+
+| Sistema | Arquivo | Como instalar |
+|---|---|---|
+| Windows | `*-windows-x64-setup.exe` | Rode o instalador |
+| Windows (portátil) | `*-windows-x64-portable.zip` | Descompacte e rode `powermate-driver.exe` |
+| macOS Apple Silicon (M1–M4) | `*-macos-arm64.zip` | Descompacte, botão direito em `install.command` → Abrir |
+| macOS Intel | `*-macos-intel.zip` | Descompacte, botão direito em `install.command` → Abrir |
+| Linux x64 | `*-linux-x64.tar.gz` | Extraia e rode `./install.sh` |
+| Linux ARM64 (Raspberry Pi) | `*-linux-arm64.tar.gz` | Extraia e rode `./install.sh` |
+
+Os pacotes não têm assinatura digital, então o Windows (SmartScreen) e o macOS (Gatekeeper) podem avisar na primeira vez.
+
+Os pacotes são gerados pelo GitHub Actions a cada tag `v*`. Para gerar localmente: `pip install pyinstaller .`, `python scripts/build.py`, `python scripts/package.py --version 1.0.0 --name <sistema>`.
+
+## Instalar a partir do código
+
 
 ### Windows
 1. Baixe ou clone este repositório.
@@ -38,21 +56,6 @@ Depois vá em **Ajustes do Sistema → Privacidade e Segurança** e permita o Py
 ```
 Ele instala uma regra udev (pede `sudo`), ativa o módulo `uinput` e liga um serviço de usuário do systemd.
 Depois desconecte e reconecte o botão.
-
-## Executáveis prontos
-
-Executáveis prontos (não precisam de Python) são gerados pelo GitHub Actions quando você envia uma tag como `v1.0.0`:
-
-| Arquivo | Sistema |
-|---|---|
-| `powermate-driver-windows-x86_64.exe` | Windows |
-| `powermate-driver-macos-x86_64` | macOS Intel |
-| `powermate-driver-macos-arm64` | macOS Apple Silicon |
-| `powermate-driver-linux-x86_64` | Linux PC |
-| `powermate-driver-linux-arm64` | Linux ARM (ex: Raspberry Pi) |
-
-Para gerar um você mesmo: `pip install pyinstaller .` e depois `python scripts/build.py` (no macOS, acrescente `--arch x86_64`, `--arch arm64` ou `--arch universal2`).
-Cada executável precisa ser gerado no sistema a que se destina.
 
 ## Modo de teste
 

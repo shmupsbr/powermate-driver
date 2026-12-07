@@ -17,7 +17,25 @@ Griffin's official software no longer works on modern systems; this brings the k
 
 Every gesture can be remapped (see [Configuration](#configuration)).
 
-## Install
+## Ready-made packages
+
+Download from [Releases](https://github.com/shmupsbr/powermate-driver/releases) — no Python needed:
+
+| System | File | How to install |
+|---|---|---|
+| Windows | `*-windows-x64-setup.exe` | Run it |
+| Windows (portable) | `*-windows-x64-portable.zip` | Unzip, run `powermate-driver.exe` |
+| macOS Apple Silicon (M1–M4) | `*-macos-arm64.zip` | Unzip, right-click `install.command` → Open |
+| macOS Intel | `*-macos-intel.zip` | Unzip, right-click `install.command` → Open |
+| Linux x64 | `*-linux-x64.tar.gz` | Extract, run `./install.sh` |
+| Linux ARM64 (Raspberry Pi) | `*-linux-arm64.tar.gz` | Extract, run `./install.sh` |
+
+The packages are not code-signed, so Windows SmartScreen and macOS Gatekeeper may warn the first time.
+
+Packages are built by GitHub Actions for every tag `v*`. To build locally: `pip install pyinstaller .`, `python scripts/build.py`, `python scripts/package.py --version 1.0.0 --name <system>`.
+
+## Install from source
+
 
 ### Windows
 1. Download or clone this repository.
@@ -38,21 +56,6 @@ Then go to **System Settings → Privacy & Security** and allow Python in **Inpu
 ```
 This installs a udev rule (needs `sudo`), enables the `uinput` module, and starts a systemd user service.
 Unplug and replug the knob afterwards.
-
-## Standalone builds
-
-Ready-made executables (no Python needed) are built by GitHub Actions when you push a tag like `v1.0.0`:
-
-| File | System |
-|---|---|
-| `powermate-driver-windows-x86_64.exe` | Windows |
-| `powermate-driver-macos-x86_64` | macOS Intel |
-| `powermate-driver-macos-arm64` | macOS Apple Silicon |
-| `powermate-driver-linux-x86_64` | Linux PC |
-| `powermate-driver-linux-arm64` | Linux ARM (e.g. Raspberry Pi) |
-
-To build one yourself: `pip install pyinstaller .` then `python scripts/build.py` (on macOS add `--arch x86_64`, `--arch arm64` or `--arch universal2`).
-A build has to be made on the system it is for.
 
 ## Test mode
 
