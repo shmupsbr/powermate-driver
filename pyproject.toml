@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "powermate-driver"
+version = "1.0.0"
+description = "User-space driver for the Griffin PowerMate USB knob (Windows, macOS, Linux)"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.8"
+dependencies = [
+  "hidapi; sys_platform == 'win32' or sys_platform == 'darwin'",
+  "pyobjc-framework-Quartz; sys_platform == 'darwin'",
+  "pyobjc-framework-Cocoa; sys_platform == 'darwin'",
+  "evdev; sys_platform == 'linux'",
+]
+
+[project.scripts]
+powermate-driver = "powermate_driver.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
